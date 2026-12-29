@@ -6,17 +6,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Status](https://img.shields.io/badge/Status-Completed-success.svg)]()
 
-Mathematical modelling and parameter fitting of the famous **Hudson Bay Lynx–Hare population cycles (1845–1935)** using the Lotka-Volterra system of differential equations.
+Mathematical modelling and parameter fitting of the famous **Hudson Bay Lynx–Hare population data (1900–1920)** using the Lotka-Volterra system of differential equations.
 
 ---
 
+![Fitted model and data](img/fit.png)
+
 ## Overview
 
-This project bridges theoretical mathematics and computational data science. The **Lotka-Volterra equations** are a foundational nonlinear ODE system describing the oscillatory dynamics of predator-prey ecosystems. By fitting the model to 90 years of historical Hudson Bay Company fur-trade census data, this project:
+The **Lotka-Volterra equations** are a nonlinear ODE system for a predator and its prey. This project fits them to 21 years of Hudson Bay hare and lynx data, and then studies the equilibrium and the closed orbits of the fitted model.
 
-1. Validates the theoretical model against real ecological data
-2. Demonstrates parameter estimation via numerical optimisation
-3. Produces interpretable visualisations of population cycles
+The data comes from the [Stan example models](https://github.com/stan-dev/example-models/tree/master/knitr/lotka-volterra).
 
 ---
 
@@ -28,12 +28,12 @@ $$\frac{dH}{dt} = \alpha H - \beta H L$$
 
 $$\frac{dL}{dt} = \delta H L - \gamma L$$
 
-| Parameter | Ecological Meaning | Optimised Value |
+| Parameter | Ecological Meaning | Fitted value |
 |-----------|-------------------|-----------------|
-| $\alpha$ | Hare birth rate | ~0.55 yr⁻¹ |
-| $\beta$ | Predation rate | ~0.028 |
-| $\delta$ | Lynx growth from predation | ~0.026 |
-| $\gamma$ | Lynx death rate | ~0.84 yr⁻¹ |
+| $\alpha$ | Hare birth rate | 0.481 per year |
+| $\beta$ | Predation rate | 0.0248 |
+| $\delta$ | Lynx growth from predation | 0.0275 |
+| $\gamma$ | Lynx death rate | 0.926 per year |
 
 **Equilibrium point:**
 $$H^* = \frac{\gamma}{\delta}, \quad L^* = \frac{\alpha}{\beta}$$
@@ -42,18 +42,22 @@ $$H^* = \frac{\gamma}{\delta}, \quad L^* = \frac{\alpha}{\beta}$$
 
 ## Methodology
 
-1. **ODE Integration** — `scipy.integrate.odeint` for numerical solution
-2. **Parameter Optimisation** — `scipy.optimize.minimize` with RMSE objective against historical data
-3. **Phase Portrait Analysis** — Visualising the closed-orbit structure around the equilibrium
-4. **Stability Analysis** — Linearised Jacobian eigenvalue analysis
+1. **ODE integration** with `scipy.integrate.odeint`
+2. **Parameter fitting** with `scipy.optimize.minimize` (Nelder-Mead), minimising the RMSE over both species. The two starting populations are fitted as well.
+3. **Sensitivity** of the hare population to the predation rate
+4. **Equilibrium and stability** from the eigenvalues of the Jacobian
+5. **Phase portrait** of the fitted model with the data
 
 ---
 
-## Key Results
+## Results
 
-- Optimised model achieves **strong qualitative agreement** with the observed ~10-year population cycle
-- Phase portrait confirms the **neutrally stable centre** predicted by Lotka-Volterra theory
-- Quantitative RMSE demonstrates the model's predictive limits due to stochastic ecological factors
+- The RMSE falls from 5.26 thousand with hand-chosen parameters to **3.76 thousand** after fitting.
+- The equilibrium is about 33.6 thousand hares and 19.4 thousand lynx.
+- The eigenvalues there are purely imaginary, so the equilibrium is a neutrally stable centre. The period near it is about **9.4 years**, close to the roughly 10-year cycle seen in nature.
+- The model is fitted and compared on the same 21 years, so this shows how well it describes the data, not how well it predicts new years.
+
+![Phase portrait](img/phase_portrait.png)
 
 ---
 
@@ -68,6 +72,7 @@ $$H^* = \frac{\gamma}{\delta}, \quad L^* = \frac{\alpha}{\beta}$$
 ```
 Lotka-Volterra-Simulation/
 ├── Predator_Prey_Dynamics_.ipynb   # Full analysis notebook
+├── img/                            # Fitted curves and phase portrait
 ├── preview.jpg                     # Preview image
 ├── LICENSE
 └── README.md
